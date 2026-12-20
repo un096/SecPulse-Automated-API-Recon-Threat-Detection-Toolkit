@@ -1,0 +1,51 @@
+# SecPulse — local lab. Everything is bound to an internal Docker network and,
+# where published, to 127.0.0.1 only. Nothing here is intended to be exposed.
+services:
+  demo-target:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: secpulse:latest
+    container_name: secpulse-demo-target
+    environment:
+      - HOST=0.0.0.0           # inside the container network only
+      - PORT=8080
+      - PATCHED=${PATCHED:-false}
+      - JWT_SECRET=dev-insecure-secret-change-me
+      - LOG_FILE=/app/demo_target/logs/access.jsonl
+    command: ["python", "demo_target/app.py"]
+    volumes:
+      - ./reports:/app/reports
+      - ./demo_target/logs:/app/demo_target/logs
+    ports:
+      # Published to localhost only so you can poke the target from the host.
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  secpulse:
+    image: secpulse:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: secpulse-cli
+    depends_on:
+      demo-target:
+        condition: service_healthy
+    environment:
+      # LLM triage keys are optional; deterministic fallback runs without them.
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+    volumes:
+      - ./reports:/app/reports
+      - ./demo_target/logs:/app/demo_target/logs
+    # Target the demo-target service by its network name.
+    command: >
+      python -m secpulse.cli
+      --target http://demo-target:8080
+      --recon-bin /usr/local/bin/secpulse-recon
+      --logs /app/demo_target/logs/access.jsonl

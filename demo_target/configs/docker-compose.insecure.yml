@@ -1,0 +1,15 @@
+# Sample (insecure) compose snippet audited by the config scanner.
+# Demonstrates privileged containers, host network, and secret exposure.
+version: "3.9"
+services:
+  api:
+    image: demo/api:latest
+    privileged: true
+    network_mode: host
+    environment:
+      - JWT_SECRET=dev-insecure-secret-change-me
+      - DEBUG=true
+    ports:
+      - "0.0.0.0:5432:5432"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock

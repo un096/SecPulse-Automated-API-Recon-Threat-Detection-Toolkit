@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Go
+/bin/
+*.exe
+cmd/secpulse-recon/secpulse-recon
+
+# Secrets / local config
+.env
+
+# Generated reports and logs (keep the directory, ignore contents)
+reports/*.json
+reports/*.md
+demo_target/logs/*.jsonl
+
+# OS
+.DS_Store
+Thumbs.db

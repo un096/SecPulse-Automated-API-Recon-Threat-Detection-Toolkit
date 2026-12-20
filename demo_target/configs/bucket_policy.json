@@ -1,0 +1,24 @@
+{
+  "bucket": "secpulse-demo-assets",
+  "acl": "public-read-write",
+  "public_access_block": {
+    "BlockPublicAcls": false,
+    "IgnorePublicAcls": false,
+    "BlockPublicPolicy": false,
+    "RestrictPublicBuckets": false
+  },
+  "encryption": null,
+  "logging": {"enabled": false},
+  "policy": {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Sid": "PublicList",
+        "Effect": "Allow",
+        "Principal": "*",
+        "Action": ["s3:ListBucket", "s3:GetObject"],
+        "Resource": ["arn:aws:s3:::secpulse-demo-assets", "arn:aws:s3:::secpulse-demo-assets/*"]
+      }
+    ]
+  }
+}
